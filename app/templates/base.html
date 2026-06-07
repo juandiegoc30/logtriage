@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf0eb">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}LogTriage{% endblock %}</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+{% set current_path = request.url.path if request is defined else '' %}
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="shell app-header__inner">
+        <a href="/" class="brand" aria-label="LogTriage, ir al inicio">
+          <svg class="brand__mark" viewBox="0 0 44 44" aria-hidden="true">
+            <path class="brand__mark-file" d="M8.5 4.5h18l9 9v26h-27v-35Z"/>
+            <path class="brand__mark-fold" d="M26.5 4.5v9h9"/>
+            <path class="brand__mark-lines" d="M15 20h14M15 26h14M15 32h9"/>
+          </svg>
+          <strong class="brand__name">LogTriage</strong>
+        </a>
+
+        <nav class="app-nav" aria-label="Navegación principal">
+          {% if current_path == '/' %}
+          <a href="#runs">Análisis recientes</a>
+          {% else %}
+          <a href="/#intake">Analizar archivo</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="shell page-content" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">
+      <div class="shell app-footer__inner">
+        <p class="app-footer__note">
+          <strong>Los archivos se procesan en este equipo.</strong>
+          Los hallazgos son coincidencias heurísticas; contrástalos con otras fuentes antes de actuar.
+        </p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

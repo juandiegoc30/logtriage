@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+{% block title %}Caso LT-{{ '%04d'|format(run.id) }} | LogTriage{% endblock %}
+{% block body_class %}case-page{% endblock %}
+{% block content %}
+{% set status_labels = {'pending': 'Pendiente', 'processing': 'En proceso', 'completed': 'Análisis completado', 'failed': 'Análisis fallido'} %}
+{% if run.detection_count is defined %}
+  {% set detection_total = run.detection_count %}
+{% elif run.total_detections is defined %}
+  {% set detection_total = run.total_detections %}
+{% else %}
+  {% set detection_total = run.suspicious_lines|default(0) %}
+{% endif %}
+{% set coverage = ((run.parsed_lines / run.total_lines) * 100)|round|int if run.total_lines else 0 %}
+{% set active_filters = namespace(count=0) %}
+{% for filter_value in [filters.severity, filters.family, filters.confidence, filters.ip, filters.status_code] %}
+  {% if filter_value %}{% set active_filters.count = active_filters.count + 1 %}{% endif %}
+{% endfor %}
+
+<nav class="breadcrumb" aria-label="Ruta de navegación">
+  <a href="/"><span aria-hidden="true">←</span> Análisis recientes</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">LT-{{ '%04d'|format(run.id) }}</span>
+</nav>
+
+<section class="case-header panel" aria-labelledby="case-title">
+  <div class="case-header__main">
+    <div class="case-kicker">
+      <span class="case-id">ANÁLISIS LT-{{ '%04d'|format(run.id) }}</span>
+      {% if run.status is defined and run.status %}
+        <span class="status-badge status-badge--{{ run.status }}">{{ status_labels.get(run.status, run.status) }}</span>
+      {% else %}
+        <span class="status-badge status-badge--complete">Análisis completado</span>
+      {% endif %}
+    </div>
+    <h1 id="case-title">{{ run.filename }}</h1>
+  </div>
+
+  <dl class="case-facts" tabindex="0" aria-label="Datos del análisis">
+    <div>
+      <dt>Formato</dt>
+      <dd><span class="format-badge">{{ (run.detected_format or 'desconocido')|replace('_', ' ') }}</span></dd>
+    </div>
+    <div>
+      <dt>Líneas</dt>
+      <dd>{{ run.total_lines }}</dd>
+    </div>
+    <div>
+      <dt>Interpretadas</dt>
+      <dd>{{ run.parsed_lines }} · {{ coverage }}%</dd>
+    </div>
+    <div>
+      <dt>Hallazgos</dt>
+      <dd>{{ detection_total }}</dd>
+    </div>
+    <div>
+      <dt>Finalizado</dt>
+      <dd>{% if run.finished_at or run.started_at %}<time datetime="{{ run.finished_at or run.started_at }}">{{ run.finished_at or run.started_at }}</time>{% else %}—{% endif %}</dd>
+    </div>
+    {% if run.engine_version is defined and run.engine_version %}
+    <div>
+      <dt>Motor</dt>
+      <dd>v{{ run.engine_version }}</dd>
+    </div>
+    {% endif %}
+  </dl>
+
+  <div class="case-header__aside">
+    <div class="export-actions" aria-label="Exportar resultados">
+      <a class="button button--secondary" href="/runs/{{ run.id }}/export.csv">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v9l3.5-3.5 1.4 1.4-5.9 5.9-5.9-5.9 1.4-1.4L11 13V4Zm-6 14h14v2H5v-2Z"/></svg>
+        CSV
+      </a>
+      <a class="button button--secondary" href="/runs/{{ run.id }}/export.json">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v9l3.5-3.5 1.4 1.4-5.9 5.9-5.9-5.9 1.4-1.4L11 13V4Zm-6 14h14v2H5v-2Z"/></svg>
+        JSON
+      </a>
+    </div>
+
+    <div class="fingerprint">
+      <span class="fingerprint__label">Huella SHA-256</span>
+      <div class="fingerprint__value">
+        <code id="case-hash">{{ run.file_hash }}</code>
+        <button class="icon-button" type="button" data-copy-target="case-hash" aria-label="Copiar huella SHA-256">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V4h12v13h-3v3H4V7h4Zm2 0h7v8h1V6h-8v1Zm-4 2v9h9V9H6Z"/></svg>
+          <span class="copy-label" data-copy-label>Copiar</span>
+        </button>
+      </div>
+      <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+    </div>
+  </div>
+</section>
+
+{% if run.status is defined and run.status == 'failed' %}
+<aside class="analysis-failure" role="alert">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-1 4h2v6h-2V8Zm0 8h2v2h-2v-2Z"/></svg>
+  <div>
+    <strong>El análisis no se completó.</strong>
+    <span>{% if run.error_message is defined and run.error_message %}{{ run.error_message }}{% else %}Revisa el archivo y vuelve a ejecutar el análisis.{% endif %}</span>
+  </div>
+</aside>
+{% endif %}
+
+{% if coverage < 100 and not (run.status is defined and run.status == 'failed') %}
+<aside class="parse-warning" aria-label="Advertencia de cobertura">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Zm0 4.1L18.6 19H5.4L12 7.1ZM11 10h2v5h-2v-5Zm0 6.5h2v2h-2v-2Z"/></svg>
+  <div>
+    <strong>El parser estructurado reconoció el {{ coverage }}% de las líneas.</strong>
+    <span>{{ run.total_lines - run.parsed_lines }} líneas se evaluaron como texto sin estructura; revísalas antes de descartar actividad.</span>
+  </div>
+</aside>
+{% endif %}
+
+<section class="overview" aria-labelledby="overview-title">
+  <header class="section-heading section-heading--compact">
+    <h2 id="overview-title">Resumen del análisis</h2>
+  </header>
+
+  <div class="overview-grid">
+    <article class="metric-card metric-card--coverage">
+      <div class="metric-card__header">
+        <h3>Cobertura del parser</h3>
+      </div>
+      <strong class="metric-card__value">{{ coverage }}<small>%</small></strong>
+      <meter min="0" max="100" value="{{ coverage }}">{{ coverage }}%</meter>
+      <p>{{ run.parsed_lines }} de {{ run.total_lines }} líneas interpretadas</p>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-card__header">
+        <h3>Severidades</h3>
+      </div>
+      <div class="metric-list">
+        {% for item in summary.severity %}
+          <div class="metric-row">
+            <span><i class="severity-dot severity-dot--{{ item.severity|lower|replace('í','i')|replace('á','a') }}" aria-hidden="true"></i>{{ item.severity }}</span>
+            <strong>{{ item.total }}</strong>
+          </div>
+        {% else %}<p class="quiet-status">Sin hallazgos</p>{% endfor %}
+      </div>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-card__header">
+        <h3>Reglas activadas</h3>
+      </div>
+      <div class="metric-list">
+        {% for item in summary.family %}
+          <div class="metric-row"><span>{{ item.family }}</span><strong>{{ item.total }}</strong></div>
+        {% else %}<p class="quiet-status">Sin familias activadas</p>{% endfor %}
+      </div>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-card__header">
+        <h3>Direcciones IP</h3>
+      </div>
+      <div class="metric-list">
+        {% for item in summary.ips|default([]) %}
+          <div class="metric-row"><code>{{ item.ip }}</code><strong>{{ item.total }}</strong></div>
+        {% else %}<p class="quiet-status">Sin origen identificable</p>{% endfor %}
+      </div>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-card__header">
+        <h3>Códigos HTTP</h3>
+      </div>
+      <div class="metric-list">
+        {% for item in summary.status %}
+          <div class="metric-row"><code>{{ item.status_code }}</code><strong>{{ item.total }}</strong></div>
+        {% else %}<p class="quiet-status">Sin datos HTTP</p>{% endfor %}
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="filter-panel panel" aria-labelledby="filters-title">
+  <header class="section-heading section-heading--compact">
+    <h2 id="filters-title">Filtrar hallazgos</h2>
+    {% if active_filters.count %}<span class="count-badge">{{ active_filters.count }} {% if active_filters.count == 1 %}filtro activo{% else %}filtros activos{% endif %}</span>{% endif %}
+  </header>
+
+  <form method="get" class="filter-form" aria-label="Filtrar hallazgos">
+    <fieldset class="filters">
+      <legend class="sr-only">Criterios para filtrar los hallazgos</legend>
+    <div class="field">
+      <label for="severity">Severidad</label>
+      <select id="severity" name="severity">
+        <option value="">Todas</option>
+        {% for value in ["Crítica", "Alta", "Media", "Baja"] %}
+        <option value="{{ value }}" {% if filters.severity == value %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="family">Familia</label>
+      <input id="family" type="text" name="family" value="{{ filters.family or '' }}" placeholder="SQL injection, XSS…" list="family-options">
+      <datalist id="family-options">
+        {% for item in summary.family %}<option value="{{ item.family }}"></option>{% endfor %}
+      </datalist>
+    </div>
+
+    <div class="field">
+      <label for="confidence">Confianza</label>
+      <select id="confidence" name="confidence">
+        <option value="">Todas</option>
+        {% for value in ["Alta", "Media", "Baja"] %}
+        <option value="{{ value }}" {% if filters.confidence == value %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="ip">Dirección IP</label>
+      <input id="ip" type="text" name="ip" value="{{ filters.ip or '' }}" placeholder="192.0.2.10" inputmode="decimal">
+    </div>
+
+    <div class="field">
+      <label for="status-code">Código HTTP</label>
+      <input id="status-code" type="number" name="status_code" value="{{ filters.status_code or '' }}" placeholder="500" min="100" max="599" inputmode="numeric">
+    </div>
+
+      <div class="filter-actions">
+        <button class="button button--primary" type="submit">Aplicar filtros</button>
+        {% if active_filters.count %}<a href="/runs/{{ run.id }}" class="button button--ghost">Limpiar</a>{% endif %}
+      </div>
+    </fieldset>
+  </form>
+
+  {% if active_filters.count %}
+  <div class="active-filter-list" aria-label="Filtros activos">
+    {% if filters.severity %}<span><small>Severidad</small>{{ filters.severity }}</span>{% endif %}
+    {% if filters.family %}<span><small>Familia</small>{{ filters.family }}</span>{% endif %}
+    {% if filters.confidence %}<span><small>Confianza</small>{{ filters.confidence }}</span>{% endif %}
+    {% if filters.ip %}<span><small>IP</small>{{ filters.ip }}</span>{% endif %}
+    {% if filters.status_code %}<span><small>HTTP</small>{{ filters.status_code }}</span>{% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="findings" aria-labelledby="findings-title">
+  <header class="section-heading">
+    <h2 id="findings-title">Hallazgos</h2>
+    <p class="result-count" role="status">
+      {% set visible_total = detection_total_filtered if detection_total_filtered is defined else detections|length %}
+      <strong>{{ visible_total }}</strong>
+      {% if active_filters.count %}coincidencias{% elif visible_total == 1 %}hallazgo{% else %}hallazgos{% endif %}
+    </p>
+  </header>
+
+  {% if detections %}
+  <div class="finding-list">
+    {% for d in detections %}
+    {% set severity_slug = d.severity|lower|replace('í','i')|replace('á','a') %}
+    {% set detection_title = d.rule_name if d.rule_name is defined and d.rule_name else d.family %}
+    <article class="finding finding--{{ severity_slug }}" aria-labelledby="finding-{{ loop.index }}-title">
+      <div class="finding__signal" aria-hidden="true"></div>
+      <div class="finding__content">
+        <header class="finding__header">
+          <div class="finding__identity">
+            <div class="finding__badges">
+              <span class="severity-badge severity-badge--{{ severity_slug }}"><i aria-hidden="true"></i>{{ d.severity }}</span>
+              <span class="family-badge">{{ d.family }}</span>
+              <code>{{ d.rule_id }}</code>
+            </div>
+            <h3 id="finding-{{ loop.index }}-title">{{ detection_title }}</h3>
+            <ul class="finding-meta" aria-label="Contexto del hallazgo">
+              <li><span>Línea</span><strong>{{ d.line_number or 'correlación' }}</strong></li>
+              <li><span>IP</span><strong>{{ d.ip or 'no identificada' }}</strong></li>
+              <li><span>HTTP</span><strong>{{ d.status_code or 'sin dato' }}</strong></li>
+              <li><span>Formato</span><strong>{{ (d.detected_format or 'agregado')|replace('_', ' ') }}</strong></li>
+              {% if d.timestamp_normalized %}<li><span>Tiempo</span><time datetime="{{ d.timestamp_normalized }}">{{ d.timestamp_normalized }}</time></li>{% endif %}
+            </ul>
+          </div>
+
+          <div class="finding-score" aria-label="Puntuación {{ d.score }} de 100; confianza {{ d.confidence }}">
+            <span>Puntuación</span>
+            <strong>{{ d.score }}<small>/100</small></strong>
+            <meter min="0" max="100" value="{{ d.score }}">{{ d.score }} de 100</meter>
+            <small>Confianza {{ d.confidence }}</small>
+          </div>
+        </header>
+
+        <details class="finding-details">
+          <summary>
+            <span>Ver evidencia y acción sugerida</span>
+            <span class="details-marker" aria-hidden="true"></span>
+          </summary>
+          <div class="finding-details__body">
+            <section>
+              <h4>Evidencia</h4>
+              <p class="evidence-block"><code>{{ d.evidence }}</code></p>
+            </section>
+            <section>
+              <h4>Descripción</h4>
+              <p>{{ d.interpretation }}</p>
+            </section>
+            <section class="recommendation-block">
+              <h4>Acción sugerida</h4>
+              <p>{{ d.recommendation }}</p>
+            </section>
+            {% if d.sanitized %}
+            <section>
+              <h4>Línea sanitizada</h4>
+              <pre><code>{{ d.sanitized }}</code></pre>
+            </section>
+            {% endif %}
+          </div>
+        </details>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state panel">
+    <div class="empty-state__icon empty-state__icon--positive" aria-hidden="true">
+      {% if active_filters.count %}
+      <svg viewBox="0 0 32 32"><path d="M14 5a9 9 0 1 0 5.6 16l5.7 5.7 1.4-1.4-5.7-5.7A9 9 0 0 0 14 5Zm0 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14Z"/></svg>
+      {% else %}
+      <svg viewBox="0 0 32 32"><path d="m13.8 21.5-5.1-5.1 1.4-1.4 3.7 3.7 8-8 1.4 1.4-9.4 9.4ZM16 3l11 4v8c0 6.7-4.6 12.8-11 14-6.4-1.2-11-7.3-11-14V7l11-4Zm0 2.1L7 8.4V15c0 5.5 3.7 10.5 9 11.9 5.3-1.4 9-6.4 9-11.9V8.4l-9-3.3Z"/></svg>
+      {% endif %}
+    </div>
+    <div>
+      {% if active_filters.count %}
+        <h3>No hay coincidencias</h3>
+        <p>Ningún hallazgo coincide con los filtros aplicados. Cambia los criterios o limpia los filtros.</p>
+      {% else %}
+        <h3>Ninguna regla produjo hallazgos</h3>
+        <p>El resultado no descarta actividad maliciosa. Comprueba la cobertura del parser y contrasta el archivo con otras fuentes.</p>
+      {% endif %}
+    </div>
+    {% if active_filters.count %}<a class="text-action" href="/runs/{{ run.id }}">Limpiar filtros <span aria-hidden="true">→</span></a>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if pagination is defined and pagination.pages|default(1) > 1 %}
+  <nav class="pagination" aria-label="Paginación de hallazgos">
+    {% if pagination.previous_url %}<a class="button button--secondary" href="{{ pagination.previous_url }}">← Anterior</a>{% endif %}
+    <span>Página {{ pagination.page }} de {{ pagination.pages }}</span>
+    {% if pagination.next_url %}<a class="button button--secondary" href="{{ pagination.next_url }}">Siguiente →</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

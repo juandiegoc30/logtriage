@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Panel | LogTriage{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+{% block content %}
+{% set status_labels = {'pending': 'Pendiente', 'processing': 'En proceso', 'completed': 'Completado', 'failed': 'Fallido'} %}
+<section id="intake" class="intake" aria-labelledby="intake-title">
+  <div class="intake__brief">
+    <h1 id="intake-title">Detecta actividad sospechosa en tus logs</h1>
+    <p class="lede">LogTriage identifica el formato, normaliza los eventos y aplica reglas de detección. Cada hallazgo incluye severidad, confianza, evidencia y una acción sugerida.</p>
+
+    <ul class="capability-list" aria-label="Capacidades del análisis">
+      <li>Apache, Nginx e IIS</li>
+      <li>Laravel y eventos de autenticación</li>
+      <li>AWS WAF y Cloudflare</li>
+      <li>Docker y Kubernetes</li>
+      <li>JSON, ECS y texto sin estructura</li>
+    </ul>
+
+    <div class="local-note">
+      <p><strong>Procesamiento local.</strong> El archivo se guarda en este equipo y la interfaz sanitiza las líneas mostradas.</p>
+    </div>
+  </div>
+
+  <div class="intake-console" aria-labelledby="intake-controls-title">
+    <div class="intake-console__header">
+      <div>
+        <h2 id="intake-controls-title">Selecciona el archivo</h2>
+        <p>El análisis comienza al enviarlo.</p>
+      </div>
+      <span class="intake-limit">Máximo {{ max_upload_mb|default(50) }} MB</span>
+    </div>
+
+    <div class="intake-console__body">
+      <form action="/upload" method="post" enctype="multipart/form-data" class="analysis-form" data-analysis-form>
+        <div class="file-picker">
+          <input
+            id="file"
+            class="file-picker__input"
+            name="file"
+            type="file"
+            accept=".log,.txt,.json,.jsonl,.ndjson,text/plain,application/json,application/x-ndjson"
+            aria-describedby="file-hint file-selection"
+            data-file-input
+            required
+          >
+          <label class="file-picker__label" for="file">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 3H8a3 3 0 0 0-3 3v20a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3V12l-9-9Zm1 3.4 4.6 4.6H19V6.4ZM8 5h8v9h9v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm3 13h10v2H11v-2Zm0 4h7v2h-7v-2Z"/></svg>
+            <span>
+              <strong>Seleccionar archivo de log</strong>
+              <small id="file-selection" data-file-selection>Ningún archivo seleccionado</small>
+            </span>
+            <span class="file-picker__action" aria-hidden="true">Examinar</span>
+          </label>
+        </div>
+
+        <p id="file-hint" class="field-hint">Archivos LOG, TXT, JSON, JSONL o NDJSON</p>
+
+        <button class="button button--primary button--wide" type="submit" data-submit-button>
+          <span data-button-label>Analizar archivo</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+        <p class="submit-status" role="status" aria-live="polite" data-submit-status></p>
+      </form>
+
+      <div class="intake-divider"><span>Archivo de ejemplo incluido</span></div>
+
+      <form action="/analyze-sample" method="post" class="analysis-form" data-analysis-form>
+        <button class="button button--secondary button--wide" type="submit" data-submit-button>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h-1v5.6l4.4 7.2A2.1 2.1 0 0 1 18.6 21H5.4a2.1 2.1 0 0 1-1.8-3.2L8 10.6V5H7V3Zm3 2v6.2l-4.7 7.6c0 .1 0 .2.1.2h13.2c.1 0 .2-.1.1-.2L14 11.2V5h-4Zm-.8 10h5.6l1.2 2H8l1.2-2Z"/></svg>
+          <span data-button-label>Analizar ejemplo</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+        <p class="submit-status" role="status" aria-live="polite" data-submit-status></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="runs" class="ledger panel" aria-labelledby="runs-title">
+  <header class="section-heading">
+    <h2 id="runs-title">Análisis recientes</h2>
+    {% if runs %}
+    <span class="count-badge">{{ runs|length }} análisis</span>
+    {% endif %}
+  </header>
+
+  {% if runs %}
+  <p class="table-scroll-hint" id="runs-scroll-hint">Desplaza la tabla horizontalmente para ver todas las columnas.</p>
+  <div class="table-region" role="region" aria-labelledby="runs-title" aria-describedby="runs-scroll-hint" tabindex="0">
+    <table class="run-table">
+      <caption class="sr-only">Análisis de logs ordenados del más reciente al más antiguo</caption>
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Archivo</th>
+          <th scope="col">Formato</th>
+          <th scope="col">Cobertura</th>
+          <th scope="col">Hallazgos</th>
+          <th scope="col">Severidad</th>
+          <th scope="col">Terminado</th>
+          <th scope="col"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for run in runs %}
+        {% if run.detection_count is defined %}
+          {% set run_detections = run.detection_count %}
+        {% elif run.total_detections is defined %}
+          {% set run_detections = run.total_detections %}
+        {% else %}
+          {% set run_detections = run.suspicious_lines|default(0) %}
+        {% endif %}
+        {% set coverage = ((run.parsed_lines / run.total_lines) * 100)|round|int if run.total_lines else 0 %}
+        {% set run_date = run.finished_at or run.started_at %}
+        <tr>
+          <th scope="row"><span class="case-id">LT-{{ '%04d'|format(run.id) }}</span></th>
+          <td class="run-file">
+            <a href="/runs/{{ run.id }}">{{ run.filename }}</a>
+            {% if run.status is defined and run.status %}<span class="run-status run-status--{{ run.status }}">{{ status_labels.get(run.status, run.status) }}</span>{% endif %}
+          </td>
+          <td><span class="format-badge">{{ (run.detected_format or 'desconocido')|replace('_', ' ') }}</span></td>
+          <td>
+            <span class="coverage-value">{{ coverage }}%</span>
+            <span class="mini-meter" style="--value: {{ coverage }}%" aria-hidden="true"><i></i></span>
+            <span class="sr-only">{{ run.parsed_lines }} de {{ run.total_lines }} líneas interpretadas</span>
+          </td>
+          <td><strong class="tabular-number">{{ run_detections }}</strong></td>
+          <td>
+            {% if run.critical_count|default(0) or run.high_count|default(0) %}
+              <span class="priority-summary">
+                {% if run.critical_count|default(0) %}<span class="severity-dot severity-dot--critical" aria-hidden="true"></span>{{ run.critical_count }} C{% endif %}
+                {% if run.high_count|default(0) %}<span class="severity-dot severity-dot--high" aria-hidden="true"></span>{{ run.high_count }} A{% endif %}
+              </span>
+              <span class="sr-only">{{ run.critical_count|default(0) }} críticas y {{ run.high_count|default(0) }} altas</span>
+            {% else %}
+              <span class="quiet-status">Sin altas</span>
+            {% endif %}
+          </td>
+          <td>{% if run_date %}<time datetime="{{ run_date }}">{{ run_date }}</time>{% else %}<span class="quiet-status">En proceso</span>{% endif %}</td>
+          <td class="run-action"><a class="text-action" href="/runs/{{ run.id }}" aria-label="Ver análisis {{ run.id }} del archivo {{ run.filename }}">Ver <span aria-hidden="true">→</span></a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><path d="M6 4h14l6 6v18H6V4Zm2 2v20h16V11h-5V6H8Zm13 1.4V9h1.6L21 7.4ZM11 14h10v2H11v-2Zm0 5h10v2H11v-2Z"/></svg>
+    </div>
+    <div>
+      <h3>Todavía no hay análisis</h3>
+      <p>Carga un archivo o usa el ejemplo incluido para comprobar el flujo.</p>
+    </div>
+    <a class="text-action" href="#intake">Seleccionar archivo <span aria-hidden="true">↑</span></a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

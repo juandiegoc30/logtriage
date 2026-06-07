@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set error_status = status_code|default(500) %}
+{% set error_title = title|default('Error interno') %}
+{% block title %}Error {{ error_status }} | LogTriage{% endblock %}
+{% block body_class %}error-page{% endblock %}
+{% block content %}
+<section class="error-state panel" aria-labelledby="error-title">
+  <div class="error-state__code" aria-hidden="true">{{ error_status }}</div>
+  <div class="error-state__content">
+    <p class="error-label">Error {{ error_status }}</p>
+    <h1 id="error-title">{{ error_title }}</h1>
+    <p>{{ detail|default('No se completó la solicitud. El archivo original no fue modificado.') }}</p>
+    {% if request_id is defined and request_id %}<p class="error-state__reference">Referencia: <code>{{ request_id }}</code></p>{% endif %}
+    <div class="error-state__actions">
+      <a class="button button--primary" href="/">Volver al inicio</a>
+      <a class="button button--secondary" href="/#intake">Analizar otro archivo</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
