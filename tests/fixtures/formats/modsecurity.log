@@ -1,0 +1,1 @@
+2026-07-21 12:00:05 ModSecurity: Access denied with code 403 from 198.51.100.8 rule id 942100 uri "/products?id=1%20UNION%20SELECT%20password"

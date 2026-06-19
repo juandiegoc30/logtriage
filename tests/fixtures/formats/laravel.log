@@ -1,0 +1,1 @@
+[2026-07-21 12:00:02] production.ERROR: Request "GET /download?file=../../etc/passwd HTTP/1.1" from 203.0.113.30 returned status=403

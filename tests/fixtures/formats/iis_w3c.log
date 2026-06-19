@@ -1,0 +1,6 @@
+#Software: Microsoft Internet Information Services 10.0
+#Version: 1.0
+#Date: 2026-07-21 12:00:00
+#Fields: date time cs-method cs-uri-stem cs-uri-query c-ip cs-username sc-status sc-bytes cs(User-Agent) cs(Referer) cs-version
+2026-07-21 12:00:00 GET /download file=..%2F..%2Fetc%2Fpasswd 2001:db8::25 - 403 321 curl%2F8.4 - HTTP/1.1
+2026-07-21 12:00:01 GET /health - 198.51.100.25 monitor 200 12 kube-probe%2F1.30 - HTTP/1.1

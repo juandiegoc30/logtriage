@@ -1,0 +1,2 @@
+{"log":"192.0.2.1 - - [21/Jul/2026:12:00:00 +0000] \"GET /x?q=%3Cscript%3Ealert(1)%3C/script%3E HTTP/1.1\" 403 12 \"-\" \"curl/8.0\"\n","stream":"stdout","time":"2026-07-21T12:00:01.123456789Z"}
+{"log":"worker ready\n","stream":"stderr","time":"2026-07-21T12:00:02Z"}

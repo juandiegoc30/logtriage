@@ -1,0 +1,1 @@
+{"@timestamp":"2026-07-21T12:00:00+02:00","log":{"level":"warn"},"message":"request complete","source":{"ip":"198.51.100.4"},"http":{"request":{"method":"POST"},"response":{"status_code":502}},"url":{"path":"/login","query":"next=%2Fhome+page"},"user_agent":{"original":"example-client/1.0"}}

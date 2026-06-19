@@ -1,0 +1,2 @@
+{"ClientIP":"2001:db8::10","ClientRequestMethod":"GET","ClientRequestURI":"/search?q=%3Cscript%3Ealert%281%29%3C%2Fscript%3E+test","ClientRequestProtocol":"HTTP/2","EdgeResponseStatus":403,"ClientRequestUserAgent":"Mozilla/5.0","EdgeStartTimestamp":1784635200000000000}
+{"ClientIP":"198.51.100.10","ClientRequestMethod":"GET","ClientRequestURI":"/assets/app.css?v=2","ClientRequestProtocol":"HTTP/2","EdgeResponseStatus":200,"ClientRequestUserAgent":"Mozilla/5.0","EdgeStartTimestamp":1784635201000000000}
