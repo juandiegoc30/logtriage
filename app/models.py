@@ -48,7 +48,7 @@ class NormalizedEvent:
 
         El parser genérico conserva la línea completa en ``message`` para que las
         reglas puedan inspeccionarla. Ese fallback no debe contarse como una línea
-        parseada: hacerlo convertiría cualquier texto no vacío en un falso éxito de
+        interpretada: hacerlo convertiría cualquier texto no vacío en un falso éxito de
         normalización.
         """
 

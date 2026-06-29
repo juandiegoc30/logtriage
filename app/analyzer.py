@@ -47,7 +47,7 @@ def detect_event(event: NormalizedEvent, rules: tuple[Rule, ...] = DEFAULT_RULES
             if rule_match is not None:
                 break
         if rule_match is not None:
-            # Una regla aporta peso una sola vez aunque el mismo payload esté
+            # Una regla aporta peso una sola vez aunque el mismo contenido esté
             # duplicado entre query_string, path y message.
             matches_by_family[rule.family].append(rule_match)
 
@@ -145,8 +145,8 @@ def _detect_brute_force(events: list[tuple[int, NormalizedEvent]]) -> list[Detec
                     confidence=confidence,
                     score=score,
                     evidence=evidence,
-                    interpretation=f"Se observó una secuencia compatible con fuerza bruta o enumeración de credenciales desde la IP {ip}. La evidencia corresponde a eventos repetidos en una ventana corta, no a un único payload.",
-                    recommendation="Validar si corresponde a prueba autorizada. Revisar rate limiting, bloqueo progresivo, MFA, políticas de contraseña y alertas sobre intentos fallidos.",
+                    interpretation=f"Se observó una secuencia compatible con fuerza bruta o enumeración de credenciales desde la IP {ip}. La evidencia corresponde a eventos repetidos dentro de una ventana temporal breve, no a una única solicitud.",
+                    recommendation="Validar si corresponde a una prueba autorizada. Revisar la limitación de frecuencia, el bloqueo progresivo, la autenticación multifactor, las políticas de contraseña y las alertas sobre intentos fallidos.",
                     related_event_ids=ids,
                 )
             )
@@ -184,8 +184,8 @@ def _detect_scanning(events: list[tuple[int, NormalizedEvent]]) -> list[Detectio
                     confidence="Media",
                     score=score,
                     evidence=evidence,
-                    interpretation="El patrón es compatible con reconocimiento, enumeración de rutas o scanning web. También podría corresponder a pruebas internas o tráfico automatizado legítimo.",
-                    recommendation="Correlacionar con User-Agent, revisar rutas solicitadas, confirmar si hubo prueba autorizada y ajustar reglas de WAF o rate limiting si aplica.",
+                    interpretation="El patrón es compatible con reconocimiento o enumeración automatizada de rutas. También podría corresponder a pruebas internas o tráfico automatizado legítimo.",
+                    recommendation="Correlacionar con User-Agent, revisar las rutas solicitadas, confirmar si hubo una prueba autorizada y ajustar las reglas del WAF o la limitación de frecuencia cuando corresponda.",
                     related_event_ids=ids,
                 )
             )
@@ -220,7 +220,7 @@ def _detect_repeated_critical_errors(events: list[tuple[int, NormalizedEvent]]) 
                     score=numeric_score,
                     evidence=f"{len(window_group)} errores 5xx en la ruta {safe_excerpt(path, 100)} asociados a {ip}.",
                     interpretation="La repetición de errores de servidor puede indicar fallo operativo, explotación fallida o impacto provocado por entradas inesperadas.",
-                    recommendation="Revisar stack trace, logs de aplicación y peticiones previas al error. No exponer mensajes internos al cliente.",
+                    recommendation="Revisar la traza de pila, los logs de aplicación y las solicitudes anteriores al error. No exponer mensajes internos al cliente.",
                     related_event_ids=ids,
                 )
             )

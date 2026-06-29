@@ -47,7 +47,7 @@
 
       const isSample = form.action.includes("analyze-sample");
       if (label) label.textContent = isSample ? "Analizando ejemplo…" : "Analizando archivo…";
-      if (status) status.textContent = "Espera mientras termina el análisis local.";
+      if (status) status.textContent = "El archivo se procesa localmente. Esta operación puede tardar unos segundos.";
     });
   });
 

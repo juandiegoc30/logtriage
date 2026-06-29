@@ -112,7 +112,7 @@ class AnalysisService:
 
                     if _is_correlation_candidate(event):
                         # Los agregadores no consumen la línea cruda ni la copia ya
-                        # sanitizada. Descartarlas reduce sustancialmente el uso de RAM.
+                        # enmascarada. Descartarlas reduce sustancialmente el uso de RAM.
                         correlation_candidates.append((event_id, replace(event, raw_text="", sanitized=None)))
 
                 for aggregate in detect_aggregates(correlation_candidates):

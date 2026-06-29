@@ -104,8 +104,8 @@
 <aside class="parse-warning" aria-label="Advertencia de cobertura">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Zm0 4.1L18.6 19H5.4L12 7.1ZM11 10h2v5h-2v-5Zm0 6.5h2v2h-2v-2Z"/></svg>
   <div>
-    <strong>El parser estructurado reconoció el {{ coverage }}% de las líneas.</strong>
-    <span>{{ run.total_lines - run.parsed_lines }} líneas se evaluaron como texto sin estructura; revísalas antes de descartar actividad.</span>
+    <strong>La interpretación estructurada cubrió el {{ coverage }}% de las líneas.</strong>
+    <span>{{ run.total_lines - run.parsed_lines }} líneas se analizaron como texto no estructurado; revísalas antes de descartar actividad relevante.</span>
   </div>
 </aside>
 {% endif %}
@@ -118,7 +118,7 @@
   <div class="overview-grid">
     <article class="metric-card metric-card--coverage">
       <div class="metric-card__header">
-        <h3>Cobertura del parser</h3>
+        <h3>Cobertura de interpretación</h3>
       </div>
       <strong class="metric-card__value">{{ coverage }}<small>%</small></strong>
       <meter min="0" max="100" value="{{ coverage }}">{{ coverage }}%</meter>
@@ -270,7 +270,7 @@
               <li><span>IP</span><strong>{{ d.ip or 'no identificada' }}</strong></li>
               <li><span>HTTP</span><strong>{{ d.status_code or 'sin dato' }}</strong></li>
               <li><span>Formato</span><strong>{{ (d.detected_format or 'agregado')|replace('_', ' ') }}</strong></li>
-              {% if d.timestamp_normalized %}<li><span>Tiempo</span><time datetime="{{ d.timestamp_normalized }}">{{ d.timestamp_normalized }}</time></li>{% endif %}
+              {% if d.timestamp_normalized %}<li><span>Fecha y hora</span><time datetime="{{ d.timestamp_normalized }}">{{ d.timestamp_normalized }}</time></li>{% endif %}
             </ul>
           </div>
 
@@ -302,7 +302,7 @@
             </section>
             {% if d.sanitized %}
             <section>
-              <h4>Línea sanitizada</h4>
+              <h4>Línea con datos sensibles enmascarados</h4>
               <pre><code>{{ d.sanitized }}</code></pre>
             </section>
             {% endif %}
@@ -326,8 +326,8 @@
         <h3>No hay coincidencias</h3>
         <p>Ningún hallazgo coincide con los filtros aplicados. Cambia los criterios o limpia los filtros.</p>
       {% else %}
-        <h3>Ninguna regla produjo hallazgos</h3>
-        <p>El resultado no descarta actividad maliciosa. Comprueba la cobertura del parser y contrasta el archivo con otras fuentes.</p>
+        <h3>Las reglas configuradas no produjeron hallazgos</h3>
+        <p>El resultado no descarta actividad maliciosa. Comprueba la cobertura de interpretación y contrasta el archivo con otras fuentes.</p>
       {% endif %}
     </div>
     {% if active_filters.count %}<a class="text-action" href="/runs/{{ run.id }}">Limpiar filtros <span aria-hidden="true">→</span></a>{% endif %}

@@ -27,7 +27,7 @@ DEFAULT_RULES: tuple[Rule, ...] = (
         weight=24,
         severity_base="Alta",
         confidence_base="Media",
-        description="Se detectó una condición booleana común en intentos de inyección SQL.",
+        description="Se identificó una condición booleana asociada habitualmente con intentos de inyección SQL.",
         recommendation="Validar el parámetro afectado, confirmar uso de consultas preparadas y revisar si la respuesta HTTP produjo error de servidor.",
     ),
     Rule(
@@ -61,7 +61,7 @@ DEFAULT_RULES: tuple[Rule, ...] = (
     ),
     Rule(
         rule_id="XSS-001",
-        name="Etiqueta script o payload HTML activo",
+        name="Etiqueta script o contenido HTML activo",
         family="XSS",
         target_fields=("path", "query_string", "message"),
         patterns=(
@@ -84,7 +84,7 @@ DEFAULT_RULES: tuple[Rule, ...] = (
         weight=26,
         severity_base="Alta",
         confidence_base="Media",
-        description="Se detectó un atributo o esquema usado habitualmente para ejecución de JavaScript inyectado.",
+        description="Se identificó un atributo o esquema utilizado habitualmente para ejecutar JavaScript inyectado.",
         recommendation="Verificar si el valor se refleja en la respuesta y aplicar escape contextual en vistas, plantillas y respuestas HTML.",
     ),
     Rule(
@@ -122,12 +122,12 @@ DEFAULT_RULES: tuple[Rule, ...] = (
         weight=30,
         severity_base="Alta",
         confidence_base="Alta",
-        description="Se detectó un separador o sustitución de shell seguido de un comando del sistema.",
+        description="Se identificó un separador o una sustitución de shell seguida de un comando del sistema.",
         recommendation="Validar el parámetro afectado, evitar invocar shells con entrada del usuario y usar APIs seguras con listas explícitas de argumentos.",
     ),
     Rule(
         rule_id="RCE-002",
-        name="Payload JNDI compatible con Log4Shell",
+        name="Expresión JNDI compatible con Log4Shell",
         family="Ejecución remota de comandos",
         target_fields=("path", "query_string", "user_agent", "message"),
         patterns=(r"(?i)\$\{\s*jndi\s*:\s*(?:ldap|ldaps|rmi|dns|iiop|https?)\s*:",),
@@ -149,7 +149,7 @@ DEFAULT_RULES: tuple[Rule, ...] = (
         weight=28,
         severity_base="Alta",
         confidence_base="Media",
-        description="La entrada referencia loopback, una IP link-local o un endpoint conocido de metadatos cloud.",
+        description="La entrada hace referencia a la interfaz de bucle local, una IP de enlace local o un endpoint conocido de metadatos cloud.",
         recommendation="Aplicar listas de destinos y esquemas permitidos, resolver y validar IPs antes de conectar, y bloquear redes internas en el cliente HTTP de la aplicación.",
     ),
     Rule(
@@ -173,7 +173,7 @@ DEFAULT_RULES: tuple[Rule, ...] = (
         weight=24,
         severity_base="Media",
         confidence_base="Alta",
-        description="Se detectó un salto CRLF seguido de una cabecera HTTP controlada por la entrada.",
+        description="Se identificó una secuencia CRLF seguida de una cabecera HTTP controlada por la entrada.",
         recommendation="Rechazar CR/LF en valores de cabecera, usar APIs del framework y normalizar la entrada antes de construir redirecciones o respuestas.",
     ),
     Rule(
@@ -189,7 +189,7 @@ DEFAULT_RULES: tuple[Rule, ...] = (
         severity_base="Media",
         confidence_base="Media",
         description="El User-Agent o mensaje sugiere uso de herramienta automatizada o cliente no interactivo.",
-        recommendation="Validar si corresponde a prueba autorizada, monitoreo interno o reconocimiento externo; revisar recurrencia por IP.",
+        recommendation="Validar si corresponde a una prueba autorizada, monitorización interna o reconocimiento externo; revisar la recurrencia por IP.",
     ),
     Rule(
         rule_id="SUSP-002",
@@ -200,7 +200,7 @@ DEFAULT_RULES: tuple[Rule, ...] = (
         weight=18,
         severity_base="Media",
         confidence_base="Media",
-        description="Se solicitó una ruta frecuentemente explorada durante reconocimiento o scanning web.",
+        description="Se solicitó una ruta explorada con frecuencia durante actividades de reconocimiento automatizado.",
         recommendation="Confirmar si la ruta existe, revisar respuestas 200/403/404 y endurecer exposición de archivos o paneles administrativos.",
     ),
     Rule(
@@ -225,7 +225,7 @@ DEFAULT_RULES: tuple[Rule, ...] = (
         severity_base="Media",
         confidence_base="Media",
         description="El evento contiene error de servidor, excepción o condición crítica de aplicación.",
-        recommendation="Revisar el endpoint afectado, correlacionar con payloads previos y corregir manejo de excepciones y logging seguro.",
+        recommendation="Revisar el endpoint afectado, correlacionar con solicitudes previas y corregir el manejo de excepciones y el registro seguro de eventos.",
     ),
     Rule(
         rule_id="WAF-001",

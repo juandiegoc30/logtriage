@@ -82,7 +82,7 @@ def test_dashboard_health_and_security_headers(client: TestClient) -> None:
     assert 'class="brand__mark"' in response.text
     assert 'class="brand__name">LogTriage' in response.text
     assert client.app.title == "LogTriage"
-    assert "Detecta actividad sospechosa en tus logs" in response.text
+    assert "Revisa tus logs y prioriza señales de seguridad" in response.text
     assert "Máximo 1 MB" in response.text
     assert response.headers["x-content-type-options"] == "nosniff"
     assert "default-src 'self'" in response.headers["content-security-policy"]

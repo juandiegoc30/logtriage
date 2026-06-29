@@ -57,7 +57,7 @@ def create_app(
 
     application = FastAPI(
         title="LogTriage",
-        description="Herramienta local para interpretación de logs de seguridad en aplicaciones web.",
+        description="Herramienta local para la interpretación de logs de seguridad en aplicaciones web.",
         version=ENGINE_VERSION,
         lifespan=lifespan,
     )

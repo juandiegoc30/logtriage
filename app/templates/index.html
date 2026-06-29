@@ -5,8 +5,8 @@
 {% set status_labels = {'pending': 'Pendiente', 'processing': 'En proceso', 'completed': 'Completado', 'failed': 'Fallido'} %}
 <section id="intake" class="intake" aria-labelledby="intake-title">
   <div class="intake__brief">
-    <h1 id="intake-title">Detecta actividad sospechosa en tus logs</h1>
-    <p class="lede">LogTriage identifica el formato, normaliza los eventos y aplica reglas de detección. Cada hallazgo incluye severidad, confianza, evidencia y una acción sugerida.</p>
+    <h1 id="intake-title">Revisa tus logs y prioriza señales de seguridad</h1>
+    <p class="lede">LogTriage reconoce el formato, estructura los eventos y aplica reglas heurísticas. Cada hallazgo presenta su severidad, confianza, evidencia y una acción de revisión.</p>
 
     <ul class="capability-list" aria-label="Capacidades del análisis">
       <li>Apache, Nginx e IIS</li>
@@ -17,7 +17,7 @@
     </ul>
 
     <div class="local-note">
-      <p><strong>Procesamiento local.</strong> El archivo se guarda en este equipo y la interfaz sanitiza las líneas mostradas.</p>
+      <p><strong>Procesamiento local.</strong> El archivo permanece en este equipo y las líneas visibles se presentan con los datos sensibles conocidos enmascarados.</p>
     </div>
   </div>
 
@@ -25,7 +25,7 @@
     <div class="intake-console__header">
       <div>
         <h2 id="intake-controls-title">Selecciona el archivo</h2>
-        <p>El análisis comienza al enviarlo.</p>
+        <p>El análisis comienza cuando envías el archivo.</p>
       </div>
       <span class="intake-limit">Máximo {{ max_upload_mb|default(50) }} MB</span>
     </div>
