@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 venv/
 data/*.db
+data/*.db-*
 uploads/*
 !uploads/.gitkeep
 .pytest_cache/
