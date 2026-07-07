@@ -406,6 +406,15 @@
     font-weight: 600;
   }
 
+  .app-footer__copyright {
+    margin-left: auto;
+    padding-left: 32px;
+    color: var(--muted);
+    line-height: 1.5;
+    text-align: right;
+    white-space: nowrap;
+  }
+
   .lede {
     max-width: 620px;
     margin-top: 24px;
@@ -1922,6 +1931,14 @@
 
     .app-footer__inner {
       justify-content: center;
+      gap: 12px;
+    }
+
+    .app-footer__copyright {
+      margin-left: 0;
+      padding-left: 0;
+      text-align: left;
+      white-space: normal;
     }
 
     .panel {

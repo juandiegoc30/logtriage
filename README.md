@@ -443,3 +443,7 @@ La versión del TFM descarta la inteligencia artificial como núcleo de decisió
 4. European Union Agency for Cybersecurity. (2025). *ENISA Threat Landscape 2025*. https://www.enisa.europa.eu/publications/enisa-threat-landscape-2025
 5. Arkko, J., Cotton, M. y Vegoda, L. (2010). *IPv4 Address Blocks Reserved for Documentation*. RFC 5737. https://doi.org/10.17487/RFC5737
 6. Huston, G., Lord, A. y Smith, P. (2004). *IPv6 Address Prefix Reserved for Documentation*. RFC 3849. https://doi.org/10.17487/RFC3849
+
+## Licencia
+
+LogTriage se distribuye bajo la [licencia MIT](LICENSE). Copyright © 2026 Juan Diego Castellanos Donado.

@@ -81,6 +81,7 @@ def test_dashboard_health_and_security_headers(client: TestClient) -> None:
     assert "<title>Panel | LogTriage</title>" in response.text
     assert 'class="brand__mark"' in response.text
     assert 'class="brand__name">LogTriage' in response.text
+    assert "© 2026 Juan Diego Castellanos Donado. Licencia MIT." in response.text
     assert client.app.title == "LogTriage"
     assert "Revisa tus logs y prioriza señales de seguridad" in response.text
     assert "Máximo 1 MB" in response.text
