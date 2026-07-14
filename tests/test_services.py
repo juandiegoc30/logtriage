@@ -7,7 +7,8 @@ from io import BytesIO
 
 import pytest
 
-from app import database
+from app import __version__, database
+from app.config import ENGINE_VERSION
 from app.models import Rule
 from app.services import AnalysisFailedError, AnalysisService
 from app.uploads import BinaryUploadError, EmptyUploadError, UploadStore, UploadTooLargeError
@@ -151,3 +152,7 @@ def test_invalid_upload_removes_partial_file(tmp_path, payload, max_bytes, error
         store.save_stream(BytesIO(payload), "input.log")
 
     assert list(tmp_path.iterdir()) == []
+
+
+def test_package_and_engine_versions_are_consistent() -> None:
+    assert __version__ == ENGINE_VERSION == "1.0.0"

@@ -105,7 +105,7 @@ Los tres perfiles comparten el mismo caso de uso principal: importar un archivo 
 - Persistencia local en SQLite.
 - 12 formatos estructurados, un mecanismo de reserva `generic` y 14 escenarios de entrada verificados.
 - 18 reglas puntuales, además de correlaciones temporales.
-- 66 pruebas automatizadas superadas en la validación actual.
+- 67 pruebas automatizadas superadas en la validación actual.
 - Exportaciones JSON y CSV con datos sensibles conocidos enmascarados.
 - Interfaz adaptable en español, sin dependencias visuales remotas.
 
@@ -343,6 +343,8 @@ node --check app/static/app.js
 python -m compileall -q app
 ```
 
+La integración continua ejecuta estas comprobaciones con Python 3.11, 3.12 y 3.13. Un trabajo independiente audita `requirements.txt` contra vulnerabilidades conocidas mediante `pip-audit`.
+
 La suite valida:
 
 - parsers, normalización, selección por especificidad y archivos `mixed`;
@@ -355,12 +357,13 @@ La suite valida:
 - detalle del análisis y exportaciones JSON/CSV;
 - carga completa de los 14 escenarios de formato documentados.
 
-En la validación funcional se levantó una instancia HTTP aislada y temporal. Para cada formato se comprobó `POST /upload`, redirección, detalle del análisis, formato detectado, estado `completed` y ambas exportaciones. El resultado fue de **14/14 escenarios correctos** y **66/66 pruebas automatizadas superadas**.
+En la validación funcional se levantó una instancia HTTP aislada y temporal. Para cada formato se comprobó `POST /upload`, redirección, detalle del análisis, formato detectado, estado `completed` y ambas exportaciones. El resultado fue de **14/14 escenarios correctos** y **67/67 pruebas automatizadas superadas**.
 
 ## Estructura del repositorio
 
 ```text
 logtriage-local/
+├── .github/              # Integración continua y actualización de dependencias
 ├── app/
 │   ├── analyzer.py       # Reglas puntuales, puntuación y correlaciones
 │   ├── config.py         # Límites, versión, ventanas y umbrales
@@ -380,6 +383,8 @@ logtriage-local/
 ├── samples/              # Muestras incluidas
 ├── tests/
 │   └── fixtures/formats/ # Entradas reproducibles por formato
+├── CITATION.cff          # Metadatos de citación del software
+├── RELEASE_NOTES.md      # Alcance de la versión preparada
 ├── pyproject.toml        # Configuración de pytest y Ruff
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -447,3 +452,9 @@ La versión del TFM descarta la inteligencia artificial como núcleo de decisió
 ## Licencia
 
 LogTriage se distribuye bajo la [licencia MIT](LICENSE). Copyright © 2026 Juan Diego Castellanos Donado.
+
+## Citación y preservación
+
+Los metadatos bibliográficos se encuentran en [`CITATION.cff`](CITATION.cff). GitHub puede utilizarlos para generar citas y Zenodo para describir el software archivado.
+
+La versión preparada es `1.0.0` y el autor está identificado mediante ORCID. Antes de su preservación definitiva deben incorporarse al archivo de citación la URL pública del repositorio y el DOI asignado por Zenodo. El DOI no se anticipa mediante un valor ficticio: se añadirá al README y a los metadatos cuando exista un identificador reservado o publicado.

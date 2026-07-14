@@ -1,3 +1,5 @@
 """LogTriage: herramienta local para interpretar logs de seguridad web."""
 
-__version__ = "0.1.0"
+from .config import ENGINE_VERSION
+
+__version__ = ENGINE_VERSION
