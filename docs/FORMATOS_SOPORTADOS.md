@@ -12,7 +12,7 @@ El motor selecciona el parser a partir de la evidencia estructural y de la espec
 | `waf` | ModSecurity/WAF textual con marcadores específicos | timestamp, IP, petición, URI, estado y nivel |
 | `cloudflare` | Cloudflare Logpush NDJSON | campos `Client*`, respuesta `Edge*` y timestamp |
 | `aws_waf` | AWS WAF NDJSON | `action`, regla terminante y objeto `httpRequest` |
-| `kubernetes_audit` | Kubernetes Audit Event NDJSON | usuario, source IP, verbo, URI, estado y stage timestamp |
+| `kubernetes_audit` | Kubernetes Audit Event NDJSON | usuario, IP de origen, verbo, URI, estado y marca temporal de etapa |
 | `ecs_json` | JSON compatible con campos ECS conocidos | `@timestamp`, `source.ip`, `http.*`, `url.*`, `user_agent.*` y `log.level` |
 | `json` | Objeto JSON genérico | nombres alternativos explícitos de timestamp, IP, HTTP, URL, usuario, nivel y mensaje |
 | `docker_json` | Docker JSON file log | timestamp y flujo del envoltorio, y campos del contenido interno |

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Si utiliza LogTriage, cite esta versión del software mediante los siguientes metadatos."
-title: "LogTriage"
+title: "LogTriage: herramienta local para la interpretación de logs de seguridad en aplicaciones web"
 abstract: >-
   Herramienta local para importar, normalizar y priorizar logs de seguridad de
   aplicaciones e infraestructura mediante reglas heurísticas explicables y
@@ -12,7 +12,8 @@ authors:
     affiliation: "Universidad Internacional de La Rioja"
     orcid: "https://orcid.org/0009-0000-1387-7248"
 version: 1.0.0
-date-released: 2026-07-21
+doi: "10.5281/zenodo.21494879"
+date-released: 2026-07-22
 license: MIT
 keywords:
   - "análisis de logs"

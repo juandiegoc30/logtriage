@@ -1,6 +1,6 @@
 # LogTriage 1.0.0
 
-Estado: versión preparada para publicación; todavía no etiquetada ni publicada como release.
+DOI: [10.5281/zenodo.21494879](https://doi.org/10.5281/zenodo.21494879)
 
 ## Alcance
 
@@ -21,7 +21,7 @@ LogTriage 1.0.0 proporciona análisis local y bajo demanda de logs de seguridad.
 - 67 pruebas automatizadas;
 - análisis estático y formato mediante Ruff;
 - validación sintáctica de JavaScript y compilación de módulos Python;
-- integración continua prevista para Python 3.11, 3.12 y 3.13;
+- integración continua para Python 3.11, 3.12 y 3.13;
 - auditoría automatizada de dependencias mediante `pip-audit`.
 
 ## Límites conocidos

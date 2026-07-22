@@ -84,6 +84,7 @@ pytest -q
 ruff check app tests scripts run.py
 ruff format --check app tests scripts run.py
 node --check app/static/app.js
+python -m compileall -q app
 ```
 
 ## Limitaciones

@@ -2,6 +2,8 @@
 
 # LogTriage
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21494879.svg)](https://doi.org/10.5281/zenodo.21494879)
+
 LogTriage es una herramienta local para importar, normalizar y priorizar registros de log de aplicaciones e infraestructura. Conserva la trazabilidad hasta la línea original, identifica el formato de cada evento, aplica reglas heurísticas explicables y correlaciones temporales, y presenta los hallazgos en una interfaz orientada al análisis técnico inicial.
 
 El proyecto forma parte del Trabajo Fin de Máster (TFM) **«Desarrollo de una herramienta local para la interpretación de logs de seguridad en aplicaciones web»**, realizado en el Máster Universitario en Ciberseguridad.
@@ -374,7 +376,7 @@ En la validación funcional se levantó una instancia HTTP aislada y temporal. P
 
 ```text
 logtriage/
-├── .github/              # Integración continua y actualización de dependencias
+├── .github/              # Integración continua y configuración de mantenimiento
 ├── app/
 │   ├── analyzer.py       # Reglas puntuales, puntuación y correlaciones
 │   ├── config.py         # Límites, versión, ventanas y umbrales
@@ -396,7 +398,7 @@ logtriage/
 ├── tests/
 │   └── fixtures/formats/ # Entradas reproducibles por formato
 ├── CITATION.cff          # Metadatos de citación del software
-├── RELEASE_NOTES.md      # Alcance de la versión preparada
+├── RELEASE_NOTES.md      # Notas de la versión 1.0.0
 ├── pyproject.toml        # Configuración de pytest y Ruff
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -452,6 +454,7 @@ La versión del TFM descarta la inteligencia artificial como núcleo de decisió
 - cola local de trabajos para análisis concurrentes;
 - cifrado de la base o integración con almacenamiento protegido;
 - relación normalizada `detection_events` en lugar de una lista JSON de IDs.
+
 ## Referencias principales
 
 1. Kent, K. y Souppaya, M. (2006). *Guide to Computer Security Log Management*. NIST Special Publication 800-92. https://doi.org/10.6028/NIST.SP.800-92
@@ -467,6 +470,36 @@ LogTriage se distribuye bajo la [licencia MIT](LICENSE). Copyright © 2026 Juan 
 
 ## Citación y preservación
 
-Los metadatos bibliográficos se encuentran en [`CITATION.cff`](CITATION.cff). GitHub puede utilizarlos para generar citas y Zenodo para describir el software archivado.
+La versión `1.0.0` se preserva en Zenodo con el DOI [10.5281/zenodo.21494879](https://doi.org/10.5281/zenodo.21494879). Este identificador corresponde a la instantánea del software empleada como resultado técnico del TFM. Los metadatos legibles por gestores bibliográficos y plataformas de desarrollo se encuentran en [`CITATION.cff`](CITATION.cff).
 
-La versión preparada es `1.0.0` y el autor está identificado mediante ORCID. Antes de su preservación definitiva deben incorporarse al archivo de citación la URL pública del repositorio y el DOI asignado por Zenodo. El DOI no se anticipa mediante un valor ficticio: se añadirá al README y a los metadatos cuando exista un identificador reservado o publicado.
+### APA 7
+
+> Castellanos-Donado, J. D. (2026). *LogTriage: herramienta local para la interpretación de logs de seguridad en aplicaciones web* (versión 1.0.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.21494879
+
+### IEEE
+
+> J. D. Castellanos-Donado, “LogTriage: herramienta local para la interpretación de logs de seguridad en aplicaciones web,” versión 1.0.0, Zenodo, 2026. doi: 10.5281/zenodo.21494879.
+
+### Vancouver
+
+> Castellanos-Donado JD. LogTriage: herramienta local para la interpretación de logs de seguridad en aplicaciones web [software]. Versión 1.0.0. Zenodo; 2026. Disponible en: https://doi.org/10.5281/zenodo.21494879
+
+### Chicago
+
+> Castellanos-Donado, Juan Diego. *LogTriage: herramienta local para la interpretación de logs de seguridad en aplicaciones web*. Version 1.0.0. Zenodo, 2026. https://doi.org/10.5281/zenodo.21494879.
+
+### BibTeX
+
+```bibtex
+@software{castellanos_donado_logtriage_2026,
+  author    = {Castellanos-Donado, Juan Diego},
+  title     = {{LogTriage}: herramienta local para la interpretación de logs de seguridad en aplicaciones web},
+  version   = {1.0.0},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.21494879},
+  url       = {https://doi.org/10.5281/zenodo.21494879}
+}
+```
+
+Para citar resultados obtenidos con una versión diferente debe utilizarse el DOI específico de esa versión. El DOI de `1.0.0` identifica de forma permanente el código y los materiales archivados en este depósito.
