@@ -185,11 +185,22 @@ El selector admite `.log`, `.txt`, `.json`, `.jsonl` y `.ndjson`. Los objetos JS
 
 En este proyecto, un **corpus** es un conjunto controlado de registros de log que permite comprobar de forma repetible el parsing, la normalización y las reglas de detección. No es un conjunto de entrenamiento: LogTriage no entrena modelos ni aprende a partir de estos archivos. Cada resultado esperado se expresa mediante aserciones automatizadas para que una modificación del código no altere el comportamiento conocido sin ser detectada.
 
-El repositorio contiene tres grupos complementarios:
+El repositorio contiene los siguientes recursos complementarios:
 
 - `samples/sample_security_logs.log`: muestra principal para recorrer la aplicación desde la interfaz y observar eventos benignos y patrones sospechosos en un mismo análisis;
 - `samples/sample_extended_formats.log`: muestra heterogénea para ejercitar formatos de infraestructura, cloud y contenedores;
+- `samples/corpus_validacion.log`: corpus mixto reproducible de 366 líneas, con 305 líneas benignas y 61 líneas etiquetadas en siete familias de seguridad;
+- `samples/corpus_ground_truth.csv`: verdad de referencia por número de línea, familia esperada y condición de ofuscación;
+- `scripts/generate_corpus.py`: generador determinista del corpus, con semilla fija y direcciones reservadas para documentación;
+- `scripts/calculate_metrics.py`: evaluación de precisión, exhaustividad y F1 por familia mediante una base SQLite temporal;
 - `tests/fixtures/formats/`: casos aislados y reproducibles para Apache, Nginx, IIS, Laravel, autenticación, WAF, AWS WAF, Cloudflare, Docker, Kubernetes Audit, Kubernetes CRI, ECS, JSON genérico y entradas no estructuradas.
+
+El corpus distribuido puede regenerarse y evaluarse desde la raíz del repositorio:
+
+```bash
+python scripts/generate_corpus.py
+python scripts/calculate_metrics.py . samples/corpus_validacion.log samples/corpus_ground_truth.csv
+```
 
 Las pruebas añaden también casos negativos, límites de umbral, entradas malformadas, IPv6 y timestamps con zona horaria. Este corpus sirve para verificar regresiones y demostrar el funcionamiento dentro de los escenarios definidos; no es una muestra estadísticamente representativa del tráfico real y, por tanto, no permite estimar por sí solo tasas de precisión, cobertura o prevalencia de amenazas.
 
@@ -337,8 +348,8 @@ uvicorn app.main:app --reload
 
 ```bash
 pytest -q
-ruff check app tests run.py
-ruff format --check app tests run.py
+ruff check app tests scripts run.py
+ruff format --check app tests scripts run.py
 node --check app/static/app.js
 python -m compileall -q app
 ```
@@ -362,7 +373,7 @@ En la validación funcional se levantó una instancia HTTP aislada y temporal. P
 ## Estructura del repositorio
 
 ```text
-logtriage-local/
+logtriage/
 ├── .github/              # Integración continua y actualización de dependencias
 ├── app/
 │   ├── analyzer.py       # Reglas puntuales, puntuación y correlaciones
@@ -381,6 +392,7 @@ logtriage-local/
 ├── data/                 # Base SQLite local en ejecución
 ├── docs/                 # Arquitectura, formatos e informe técnico
 ├── samples/              # Muestras incluidas
+├── scripts/              # Generación del corpus y cálculo de métricas
 ├── tests/
 │   └── fixtures/formats/ # Entradas reproducibles por formato
 ├── CITATION.cff          # Metadatos de citación del software

@@ -12,9 +12,9 @@ LogTriage 1.0.0 proporciona análisis local y bajo demanda de logs de seguridad.
 - 18 reglas puntuales para patrones de ataque, errores y actividad automatizada;
 - correlaciones de fuerza bruta, reconocimiento y ráfagas HTTP 5xx;
 - persistencia SQLite con trazabilidad mediante SHA-256;
-- filtros, paginación y exportaciones JSON/CSV sanitizadas;
-- interfaz responsive en español y procesamiento completamente local;
-- corpus reproducibles y 14 escenarios de formato de extremo a extremo.
+- filtros, paginación y exportaciones JSON/CSV con datos sensibles enmascarados;
+- interfaz adaptable en español y procesamiento completamente local;
+- corpus etiquetado reproducible, generador, cálculo de métricas y 14 escenarios de formato de extremo a extremo.
 
 ## Validación
 

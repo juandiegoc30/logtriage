@@ -73,14 +73,16 @@ La suite incluye:
 - archivos vacíos, binarios o sobredimensionados, y nombres únicos;
 - flujo FastAPI, errores HTML/JSON, filtros, exportaciones, cabeceras de seguridad y paginación.
 
+Además de los casos de prueba, `samples/corpus_validacion.log` y `samples/corpus_ground_truth.csv` constituyen un corpus etiquetado independiente. `scripts/generate_corpus.py` permite reproducirlo con una semilla fija y `scripts/calculate_metrics.py` calcula precisión, exhaustividad y F1 mediante una base SQLite temporal, sin modificar la base operativa.
+
 La suite contiene 67 pruebas automatizadas. Los resultados demuestran conformidad con los escenarios definidos, pero no permiten inferir tasas de precisión o exhaustividad sobre tráfico operativo no representado en el corpus.
 
 Comandos de referencia:
 
 ```bash
 pytest -q
-ruff check app tests run.py
-ruff format --check app tests run.py
+ruff check app tests scripts run.py
+ruff format --check app tests scripts run.py
 node --check app/static/app.js
 ```
 
